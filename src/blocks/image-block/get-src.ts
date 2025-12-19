@@ -2,10 +2,14 @@ import { QueryNode } from '../../core/models/node.model';
 
 export interface ImageExtractionOptions {
   nodeId: string;
-  adapter: any;
+  adapter: ImageNodeAdapter;
 }
 
-export function getImageSrc(options: ImageExtractionOptions): string {
+export interface ImageNodeAdapter {
+  getNodeById(id: string): QueryNode | null;
+}
+
+export function getImageSrc(options: ImageExtractionOptions): string | null {
   const { nodeId, adapter } = options;
 
   const node = adapter.getNodeById(nodeId);
@@ -24,7 +28,7 @@ export function getImageSrc(options: ImageExtractionOptions): string {
 export function getImageBorderColor(options: ImageExtractionOptions): string {
   const node = options.adapter.getNodeById(options.nodeId);
   
-  return node.getStyle('border-color') || '#000000';
+  return node!.getStyle('border-color') || '#000000';
 }
 
 export function getImageAlt(options: ImageExtractionOptions): string | undefined {
@@ -38,9 +42,9 @@ export function getImageAlt(options: ImageExtractionOptions): string | undefined
   return img.getStringAttribute('alt');
 }
 
-export function hasImageClass(nodeId: string, className: string, adapter: any): boolean {
+export function hasImageClass(nodeId: string, className: string, adapter: ImageNodeAdapter): boolean {
   const node = adapter.getNodeById(nodeId);
   
-  const classes = node.getStringAttribute('class');
+  const classes = node!.getStringAttribute('class');
   return classes.includes(className);
 }
