@@ -1,4 +1,5 @@
-import { interval, Subject } from 'rxjs';
+import { fromEvent, interval, Subject } from 'rxjs';
+import { map, shareReplay } from 'rxjs/operators';
 import { BlockModel } from '../core/models/block.model';
 
 export abstract class BaseBlockComponent {
@@ -11,6 +12,22 @@ export abstract class BaseBlockComponent {
   });
 
   protected changeSubject = new Subject<BlockModel>();
+  protected destroySubject = new Subject<void>();
+
+  protected hover$ = fromEvent(document, 'mousemove').pipe(
+    map(() => {
+      this.hovered = true;
+      return this.hovered;
+    }),
+    shareReplay(1)
+  );
+
+  constructor() {
+    this.hover$.subscribe(() => {
+      this.changeSubject.subscribe(() => {
+      });
+    });
+  }
 
   setModel(model: BlockModel): void {
     this.model = model;
@@ -22,6 +39,9 @@ export abstract class BaseBlockComponent {
   }
 
   destroy(): void {
+    this.selected = false;
+    this.hovered = false;
+    this.destroySubject.next();
   }
 }
 
